@@ -354,8 +354,7 @@ class SICDownloader(Downloader):
     :param delete_tempfiles:
     :param download:
     :param dtype:
-    :param masks_path: Path to the masks directory. If empty, the default
-        masks location is used.
+    :param masks_path: Path to the masks directory. If empty, falls back to the downloader's path.
     """
 
     def __init__(self,
@@ -379,10 +378,13 @@ class SICDownloader(Downloader):
         self._parallel_opens = parallel_opens
         self._invalid_dates = invalid_sic_days[self.hemisphere] + \
             list(additional_invalid_dates)
-        self._masks = (
-            Masks(north=self.north, south=self.south, path=masks_path)
-            if masks_path
-            else Masks(north=self.north, south=self.south)
+        resolved_masks_path = (
+            masks_path or kwargs.get("path") or os.path.dirname(self.base_path)
+        )
+        self._masks = Masks(
+            north=self.north,
+            south=self.south,
+            path=resolved_masks_path,
         )
 
         self._ftp_osi450 = "/reprocessed/ice/conc/v2p0/{:04d}/{:02d}/"
